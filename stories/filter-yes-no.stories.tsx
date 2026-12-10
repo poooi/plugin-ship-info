@@ -170,7 +170,7 @@ export const Modernization = yesNoStory(
 )
 
 const remodelState = tableState()
-// Close the existing Beta -> Gamma route so both forms qualify for Convert.
+// Point Gamma back to Beta so the two forms make a remodel cycle.
 const masterShips = remodelState.const.$ships
 export const Remodel: Story = {
   name: 'Remodelable filters normal, convert, and non-remodelable ships',
