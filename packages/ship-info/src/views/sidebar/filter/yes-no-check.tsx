@@ -68,7 +68,7 @@ interface IProps {
 
 // Checkbox labels per config key, in the same order as the stored array.
 const filterOptions: Record<string, string[]> = {
-  remodel: ['Yes (normal)', 'Yes (circular)', 'No'],
+  remodel: ['Normal', 'Circular', 'No'],
 }
 
 const YES_NO_OPTIONS = ['Yes', 'No']
