@@ -52,7 +52,7 @@
   "Incomplete": "改修未满",
   "Remodelable": "可以改造",
   "Normal": "普通",
-  "Circular": "循环",
+  "Circular": "转换",
   "ship_tag": "出击限定: {{map}}",
   "Sally Area": "出击限定",
   "No Sally Area": "未出击",

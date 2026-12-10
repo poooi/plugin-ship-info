@@ -60,7 +60,7 @@
   "Incomplete": "개수미완",
   "Remodelable": "개장가능",
   "Normal": "일반",
-  "Circular": "순환",
+  "Circular": "컨버트",
   "ship_tag": "출격해역: {{map}}",
   "Sally Area": "출격해역",
   "No Sally Area": "미출격",
