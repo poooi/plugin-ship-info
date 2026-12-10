@@ -10,6 +10,10 @@ poi-plugin-ship-info@10.0.0:
   dir: packages/ship-info
   intents:
     - ship-info-game-derived-roster
+poi-plugin-ship-info@10.1.0:
+  dir: packages/ship-info
+  intents:
+    - remodel-filter-circular
 poi-plugin-ship-info@9.0.0:
   dir: packages/ship-info
   intents:
