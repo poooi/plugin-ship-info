@@ -169,8 +169,42 @@ export const Modernization = yesNoStory(
   ['Zeta', 'Delta', 'Beta', 'Theta'],
 )
 
-export const Remodel = yesNoStory(
-  'Remodelable',
-  ['Delta', 'Eta', 'Beta'],
-  ['Zeta', 'Gamma', 'Alpha', 'Theta', 'Epsilon'],
-)
+const remodelState = tableState()
+// Close the existing Beta -> Gamma route so both forms qualify for Convert.
+const masterShips = remodelState.const.$ships
+export const Remodel: Story = {
+  name: 'Remodelable filters normal, convert, and non-remodelable ships',
+  parameters: {
+    shipInfo: {
+      state: {
+        ...remodelState,
+        const: {
+          ...remodelState.const,
+          $ships: { ...masterShips, 3: { ...masterShips[3], api_aftershipid: '2' } },
+        },
+      },
+    },
+  },
+  play: async ({ canvasElement }) => {
+    await openPopover(canvasElement, 'Filter')
+    await waitForRows(canvasElement, ALL)
+
+    const options = within(section('Remodelable'))
+    const toggle = (name: string) =>
+      userEvent.click(options.getByRole('checkbox', { name }))
+
+    await toggle('No')
+    await toggle('Convert')
+    await waitForRows(canvasElement, ['Delta', 'Eta'])
+    await toggle('Normal')
+    await waitForRows(canvasElement, [])
+    await toggle('Convert')
+    await waitForRows(canvasElement, ['Gamma', 'Beta'])
+    await toggle('Convert')
+    await toggle('No')
+    await waitForRows(canvasElement, ['Zeta', 'Alpha', 'Theta', 'Epsilon'])
+    await toggle('Normal')
+    await toggle('Convert')
+    await waitForRows(canvasElement, ALL)
+  },
+}
