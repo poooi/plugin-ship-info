@@ -51,6 +51,8 @@
   "Completed": "改修完成",
   "Incomplete": "改修未满",
   "Remodelable": "可以改造",
+  "Yes (normal)": "是（普通）",
+  "Yes (circular)": "是（循环）",
   "ship_tag": "出击限定: {{map}}",
   "Sally Area": "出击限定",
   "No Sally Area": "未出击",

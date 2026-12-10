@@ -59,6 +59,8 @@
   "Completed": "개수완료",
   "Incomplete": "개수미완",
   "Remodelable": "개장가능",
+  "Yes (normal)": "예 (일반)",
+  "Yes (circular)": "예 (순환)",
   "ship_tag": "출격해역: {{map}}",
   "Sally Area": "출격해역",
   "No Sally Area": "미출격",

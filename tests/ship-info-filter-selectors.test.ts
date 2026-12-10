@@ -27,6 +27,11 @@ vi.mock('electron', () => ({ remote: {} }))
 vi.mock('redux-observers', () => ({ observer: () => ({}) }))
 
 import {
+  getCircularRemodelShipIds,
+  getRemodelState,
+  handleRemodelFilter,
+  parseRemodelFilter,
+  RemodelState,
   sallyAreaFilterViewSelector,
   shipTypeFilterViewSelector,
 } from '../packages/ship-info/src/views/selectors'
@@ -141,5 +146,41 @@ describe('Ship Info filter view selectors', () => {
     const japanese = sallyAreaFilterViewSelector(fleetName, 'ja-JP')
     expect(japanese).not.toBe(english)
     expect(japanese.mapname).toEqual(['第1艦隊', '第2艦隊'])
+  })
+})
+
+describe('remodel filter', () => {
+  // 1 -> 2 -> 3 <-> 4, 5 has no remodel, 6 -> 6
+  const $ships = {
+    1: { api_aftershipid: '2' },
+    2: { api_aftershipid: '3' },
+    3: { api_aftershipid: '4' },
+    4: { api_aftershipid: '3' },
+    5: { api_aftershipid: '0' },
+    6: { api_aftershipid: '6' },
+  }
+
+  it('marks only forms whose route returns to themselves as circular', () => {
+    expect([...getCircularRemodelShipIds($ships)].sort()).toEqual([3, 4, 6])
+  })
+
+  it('classifies ships by remodel state', () => {
+    const circular = getCircularRemodelShipIds($ships)
+    expect(getRemodelState(1, 2, circular)).toBe(RemodelState.Normal)
+    expect(getRemodelState(3, 4, circular)).toBe(RemodelState.Circular)
+    expect(getRemodelState(5, 0, circular)).toBe(RemodelState.None)
+  })
+
+  it('matches the checked option for each state', () => {
+    const filter = [false, true, false]
+    expect(handleRemodelFilter(RemodelState.Normal, filter)).toBe(false)
+    expect(handleRemodelFilter(RemodelState.Circular, filter)).toBe(true)
+    expect(handleRemodelFilter(RemodelState.None, filter)).toBe(false)
+  })
+
+  it('migrates the legacy yes/no value', () => {
+    expect(parseRemodelFilter([true, false])).toEqual([true, true, false])
+    expect(parseRemodelFilter([false, true, true])).toEqual([false, true, true])
+    expect(parseRemodelFilter('bad')).toEqual([true, true, true])
   })
 })

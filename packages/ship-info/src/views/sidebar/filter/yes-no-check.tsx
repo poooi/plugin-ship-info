@@ -66,10 +66,18 @@ interface IProps {
   label: string
 }
 
+// Checkbox labels per config key, in the same order as the stored array.
+const filterOptions: Record<string, string[]> = {
+  remodel: ['Yes (normal)', 'Yes (circular)', 'No'],
+}
+
+const YES_NO_OPTIONS = ['Yes', 'No']
+
 export const YesNoCheck: React.FC<IProps> = ({ label, configKey }) => {
   const { t } = useTranslation(['poi-plugin-ship-info'])
   const checked = useSelector(filterSelectors[configKey])
-  const restricted = !(checked[0] && checked[1])
+  const options = filterOptions[configKey] ?? YES_NO_OPTIONS
+  const restricted = !checked.every(Boolean)
 
   const handleToggle = (index: number) => () => {
     const newChecked = [...checked]
@@ -81,7 +89,7 @@ export const YesNoCheck: React.FC<IProps> = ({ label, configKey }) => {
     <YesNoContainer $restricted={restricted}>
       <h5>{t(label)}</h5>
       <CardRow>
-        {['Yes', 'No'].map((option, index) => (
+        {options.map((option, index) => (
           <CheckOption
             key={option}
             checked={checked[index]}

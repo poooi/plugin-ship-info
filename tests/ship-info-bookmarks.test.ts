@@ -57,12 +57,28 @@ describe('ship-info bookmark settings', () => {
     expect(settings.expedition).toEqual([false, true])
     expect(settings.inFleet).toEqual([true, false])
     expect(settings.modernization).toEqual([false, true])
-    expect(settings.remodel).toEqual([true, false])
+    expect(settings.remodel).toEqual([true, true, false])
     expect(settings.sparkle).toEqual([false, true])
     expect(settings.exSlot).toEqual([true, false])
     expect(settings.daihatsu).toEqual([false, true])
     expect(settings.tankLandingCraft).toEqual([true, true])
     expect(settings.amphibiousTank).toEqual([true, true])
+  })
+
+  it('keeps the three-state remodel filter and expands the legacy pair', () => {
+    expect(readSettings({ remodel: [false, true, false] }).remodel).toEqual([
+      false,
+      true,
+      false,
+    ])
+    expect(
+      readSettings({ remodel: [false, true, false], remodelRadio: 1 }).remodel,
+    ).toEqual([false, true, false])
+    expect(readSettings({ remodel: [false, true] }).remodel).toEqual([
+      false,
+      false,
+      true,
+    ])
   })
 
   it('keeps the exact legacy level bounds', () => {

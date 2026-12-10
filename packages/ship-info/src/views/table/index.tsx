@@ -34,6 +34,9 @@ import {
   columnOrderSelector,
   columnVisibilitySelector,
   columnPinningSelector,
+  circularRemodelShipIdsSelector,
+  getRemodelState,
+  handleRemodelFilter,
 } from '../selectors'
 import { poiSurface } from '@poi-plugins/shared/ui/styles'
 import { columns as dataColumns, getColumnMeta, TableRow } from './columns-config'
@@ -74,12 +77,14 @@ const globalFilterFn: FilterFn<ShipInfoTableFeatures, TableRow> = (
   const { shipData } = row.original
   const shipId = shipData.ship.api_id
 
-  const { shipTypes, expeditionShips, config, filters } = filterValue as {
-    shipTypes: number[]
-    expeditionShips: number[]
-    config: any
-    filters: any
-  }
+  const { shipTypes, expeditionShips, config, filters, circularRemodelIds } =
+    filterValue as {
+      shipTypes: number[]
+      expeditionShips: number[]
+      config: any
+      filters: any
+      circularRemodelIds: Set<number>
+    }
 
   const { ship, $ship, fleetIdMap, constState } = shipData
   const typeId = $ship.api_stype
@@ -110,7 +115,6 @@ const globalFilterFn: FilterFn<ShipInfoTableFeatures, TableRow> = (
     { key: 'locked', value: locked === 1 },
     { key: 'expedition', value: expeditionShips.includes(shipId) },
     { key: 'modernization', value: isCompleted },
-    { key: 'remodel', value: after !== 0 },
     { key: 'inFleet', value: fleetId > -1 },
     { key: 'sparkle', value: cond >= 50 },
     { key: 'exSlot', value: exslot !== 0 },
@@ -134,6 +138,15 @@ const globalFilterFn: FilterFn<ShipInfoTableFeatures, TableRow> = (
   })
 
   if (filterFailed) {
+    return false
+  }
+
+  if (
+    !handleRemodelFilter(
+      getRemodelState($ship.api_id, after, circularRemodelIds),
+      config.remodel || [true, true, true],
+    )
+  ) {
     return false
   }
 
@@ -307,6 +320,7 @@ interface ShipInfoTableAreaBaseProps {
   expeditionShips: number[]
   filterConfig: any
   filterSettings: any
+  circularRemodelIds: Set<number>
   columnOrder: string[]
   columnVisibility: Record<string, boolean>
   columnPinning: {
@@ -396,6 +410,7 @@ const ShipInfoTableAreaBase: React.FC<ShipInfoTableAreaBaseProps> = ({
   expeditionShips,
   filterConfig,
   filterSettings,
+  circularRemodelIds,
   columnOrder,
   columnVisibility,
   columnPinning,
@@ -461,8 +476,15 @@ const ShipInfoTableAreaBase: React.FC<ShipInfoTableAreaBaseProps> = ({
       expeditionShips,
       config: filterConfig,
       filters: filterSettings,
+      circularRemodelIds,
     }),
-    [shipTypes, expeditionShips, filterConfig, filterSettings],
+    [
+      shipTypes,
+      expeditionShips,
+      filterConfig,
+      filterSettings,
+      circularRemodelIds,
+    ],
   )
 
   // Define columns with row index column and highlighting wrappers
@@ -733,6 +755,7 @@ interface MappedProps {
   expeditionShips: number[]
   filterConfig: any
   filterSettings: any
+  circularRemodelIds: Set<number>
   columnOrder: string[]
   columnVisibility: Record<string, boolean>
   columnPinning: {
@@ -755,6 +778,7 @@ const mapStateToProps = (state: ReduxState): MappedProps => ({
   expeditionShips: expeditionShipsSelector(state as any) as number[],
   filterConfig: shipInfoConfigSelector(state as any),
   filterSettings: shipInfoFiltersSelector(state as any),
+  circularRemodelIds: circularRemodelShipIdsSelector(state as any),
   columnOrder: columnOrderSelector(state as any) as string[],
   columnVisibility: columnVisibilitySelector(state as any) as Record<
     string,

@@ -26,6 +26,8 @@ import { intToBoolArray } from './utils'
 
 // Zod schemas for filter validation
 const yesNoFilterSchema = z.array(z.boolean()).length(2)
+// [yes (normal), yes (circular), no]
+const remodelFilterSchema = z.array(z.boolean()).length(3)
 const radioFilterSchema = z.number().int().min(0)
 const sallyAreaSchema = z.array(z.boolean())
 const shipTypesSchema = z.number().int().min(0)
@@ -63,7 +65,71 @@ export const sparkleFilterSelector = createYesNoFilterSelector('sparkle')
 export const exSlotFilterSelector = createYesNoFilterSelector('exSlot')
 export const modernizationFilterSelector =
   createYesNoFilterSelector('modernization')
-export const remodelFilterSelector = createYesNoFilterSelector('remodel')
+
+const DEFAULT_REMODEL_FILTER = [true, true, true]
+
+// The remodel filter has 3 states: [yes (normal), yes (circular), no].
+// A legacy [yes, no] value is migrated by applying yes to both remodelable states.
+export const parseRemodelFilter = (rawValue: unknown): boolean[] => {
+  const result = remodelFilterSchema.safeParse(rawValue)
+  if (result.success) return result.data
+  const legacy = yesNoFilterSchema.safeParse(rawValue)
+  if (legacy.success) {
+    const [yes, no] = legacy.data
+    return [yes, yes, no]
+  }
+  return DEFAULT_REMODEL_FILTER
+}
+
+export const remodelFilterSelector = createSelector([configSelector], (config) =>
+  parseRemodelFilter(get(config, 'plugin.ShipInfo.remodel')),
+)
+
+type AfterShipMap = Record<string, { api_aftershipid?: string } | undefined>
+
+/** Master ship ids whose remodel route eventually returns to the ship itself. */
+export const getCircularRemodelShipIds = ($ships: AfterShipMap): Set<number> => {
+  const circular = new Set<number>()
+  Object.keys($ships).forEach((key) => {
+    const shipId = Number(key)
+    const visited = new Set<number>([shipId])
+    let next = +($ships[shipId]?.api_aftershipid || 0)
+    while (next > 0 && !visited.has(next)) {
+      visited.add(next)
+      next = +($ships[next]?.api_aftershipid || 0)
+    }
+    if (next === shipId) circular.add(shipId)
+  })
+  return circular
+}
+
+export const circularRemodelShipIdsSelector = createSelector(
+  [constSelector],
+  (constState: IConstState): Set<number> =>
+    getCircularRemodelShipIds(
+      ((constState as { $ships?: AfterShipMap }).$ships ?? {}) as AfterShipMap,
+    ),
+)
+
+export enum RemodelState {
+  Normal = 0,
+  Circular = 1,
+  None = 2,
+}
+
+export const getRemodelState = (
+  masterId: number,
+  after: number,
+  circularIds: Set<number>,
+): RemodelState => {
+  if (after === 0) return RemodelState.None
+  return circularIds.has(masterId) ? RemodelState.Circular : RemodelState.Normal
+}
+
+export const handleRemodelFilter = (
+  state: RemodelState,
+  remodelFilter: boolean[],
+) => Boolean(remodelFilter[state])
 
 export const rawValueFilterSelector = createRadioFilterSelector('rawValue')
 
@@ -190,7 +256,7 @@ export const shipInfoConfigSelector = createSelector(
       seaplaneFighter: validateYesNo('seaplaneFighter'),
       fleetCommand: validateYesNo('fleetCommand'),
       modernization: validateYesNo('modernization'),
-      remodel: validateYesNo('remodel'),
+      remodel: parseRemodelFilter(get(config, 'plugin.ShipInfo.remodel')),
 
       rawValue: validateRadio('rawValue'),
 

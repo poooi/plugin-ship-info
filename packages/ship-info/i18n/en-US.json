@@ -91,6 +91,8 @@
   "ship_tag": "Ship tag: {{map}}",
   "unknown_area": "Unknown area {{area}}, data not updated",
   "Remodelable": "Remodelable",
+  "Yes (normal)": "Yes (normal)",
+  "Yes (circular)": "Yes (circular)",
   "Modernization Completed": "Modernization Completed",
   "Display": "Display",
   "Raw Value": "Raw Value",

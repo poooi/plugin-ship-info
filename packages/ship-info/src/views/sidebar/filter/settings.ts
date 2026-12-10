@@ -7,6 +7,15 @@ import {
 import { boolArrayToInt } from '../../utils'
 
 const toggle = z.tuple([z.boolean(), z.boolean()]).catch([true, true])
+// [yes (normal), yes (circular), no]; a legacy [yes, no] pair is expanded
+const remodelToggle = z
+  .union([
+    z.tuple([z.boolean(), z.boolean(), z.boolean()]),
+    z
+      .tuple([z.boolean(), z.boolean()])
+      .transform(([yes, no]): [boolean, boolean, boolean] => [yes, yes, no]),
+  ])
+  .catch([true, true, true])
 const level = levelValueSchema
 
 const settingsSchema = z.object({
@@ -23,7 +32,7 @@ const settingsSchema = z.object({
   seaplaneFighter: toggle,
   fleetCommand: toggle,
   modernization: toggle,
-  remodel: toggle,
+  remodel: remodelToggle,
   shipTypes: z.number().int().nonnegative().catch(0),
   sallyAreaChecked: z.array(z.boolean()).catch([]),
   filters: z
@@ -55,9 +64,10 @@ export type BookmarkSettings = z.infer<typeof settingsSchema>
 const isRecord = (value: unknown): value is Record<string, unknown> =>
   Boolean(value) && typeof value === 'object' && !Array.isArray(value)
 
+// remodel stores three states, every other toggle stores two
 const isToggle = (value: unknown): value is boolean[] =>
   Array.isArray(value) &&
-  value.length === 2 &&
+  (value.length === 2 || value.length === 3) &&
   value.every((item) => typeof item === 'boolean')
 
 const radioCode = (value: unknown): number | undefined => {
