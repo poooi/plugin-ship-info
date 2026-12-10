@@ -1,8 +1,8 @@
 {
   "base": {
-    "commit": "638c07b7491b2394909b6d0e2931324acf3721a9",
+    "commit": "f26116033eeae03d0dd7c527879d792c4b900980",
     "packages": {
-      "poi-plugin-ship-info": "9.1.0"
+      "poi-plugin-ship-info": "10.0.0"
     }
   },
   "channel": "main",
@@ -12,11 +12,7 @@
       "status": "M"
     },
     {
-      "path": ".changeset/navy-staff-equipability-external.md",
-      "status": "D"
-    },
-    {
-      "path": ".changeset/ship-info-game-derived-roster.md",
+      "path": ".changeset/remodel-filter-circular.md",
       "status": "D"
     },
     {
@@ -31,11 +27,11 @@
   "releases": [
     {
       "dir": "packages/ship-info",
-      "from": "9.1.0",
+      "from": "10.0.0",
       "id": "ship-info",
       "name": "poi-plugin-ship-info",
-      "tag": "poi-plugin-ship-info@10.0.0",
-      "to": "10.0.0"
+      "tag": "poi-plugin-ship-info@10.1.0",
+      "to": "10.1.0"
     }
   ],
   "schemaVersion": 2,

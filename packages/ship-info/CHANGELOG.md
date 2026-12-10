@@ -1,5 +1,11 @@
 # poi-plugin-ship-info
 
+## 10.1.0
+
+### Minor Changes
+
+- Split the Remodelable filter's Yes option into Normal and Convert, where Convert means the ship's remodel route eventually returns to its current form.
+
 ## 10.0.0
 
 ### Major Changes
